@@ -41,7 +41,7 @@ id,name,gender,age,email,phone,join_date,salary,city
 40,Sneha Iyer,M,48,sneha40@example.com,9513988699,19-12-2022,35000,Pune
 41,Vikram Singh,Female,29,vikram41@example.com,9620914327,21-07-2022,71000,Pune
 42,Karan Patil,Female,56,karan42@example.com,9616058543,26/03/2023,65000,Pune
-43,Sneha Iyer,Male,32,aarav43@example.com,9302258744,19-07-2022,47000,Mumbai
+43,Sneha Iyer,Male,32,sneha43@example.com,9302258744,19-07-2022,47000,Mumbai
 44,Aarav Shah,Female,38,aarav44@example.com,9536578083,27-07-2022,49000,Pune
 45,Rohan Mehta,Male,48,rohan45@example.com,9784503988,20/02/2023,44000,Pune
 46,Rohan Mehta,female,27,rohan46@example.com,9976745072,2023-11-23,49000,Pune
