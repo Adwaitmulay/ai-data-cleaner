@@ -29,7 +29,7 @@ body{background:#f6f7fb}.card{border:0;box-shadow:0 1px 4px rgba(0,0,0,.08)}
 <h5 class="mb-0">Detected issues &amp; suggested fixes <span class="badge bg-secondary" id="scoreBefore"></span></h5>
 <div><button class="btn btn-sm btn-outline-secondary" id="btnAll">Approve all</button>
 <button class="btn btn-sm btn-outline-secondary" id="btnNone">Reject all</button></div></div>
-<div class="form-text mb-3">Tick = approve, untick = reject. Nothing changes until you press Apply.</div>
+<div class="form-text mb-3">Tick = approve, untick = reject. Nothing changes until you press Apply. <span id="aiSrc"></span></div>
 <div id="issues" class="list-group mb-3"></div>
 <button class="btn btn-success" id="btnApply">Apply approved fixes</button>
 </div></div>
@@ -70,6 +70,7 @@ $("btnUpload").onclick=async()=>{
   $("sumDtypes").innerHTML=Object.entries(u.dtypes).map(([c,t])=>`<span class="badge bg-light text-dark border me-1">${esc(c)}: ${esc(t)}</span>`).join("");
   $("preview").innerHTML=table(Object.keys(u.preview[0]||{}),u.preview);$("secSummary").classList.remove("d-none");
   const a=await api("/api/analyze/"+SID,{method:"POST"});ISSUES=a.issues;
+  $("aiSrc").textContent="Explanations: "+a.ai_source+".";
   $("scoreBefore").textContent="Quality score: "+a.score;
   $("issues").innerHTML=a.issues.length?a.issues.map((i,k)=>`<label class="list-group-item d-flex gap-3">
    <input class="form-check-input mt-1 chk" type="checkbox" checked data-id="${esc(i.id)}">
