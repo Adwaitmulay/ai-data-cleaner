@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Data Cleaning Assistant</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+body{background:#f6f7fb}.card{border:0;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.tbl{max-height:420px;overflow:auto;font-size:.8rem}.tbl table{white-space:nowrap}
+.c-mod{background:#fff59d}.c-man{background:#ffcdd2}.c-out{background:#bbdefb}.r-rem{background:#ffebee;text-decoration:line-through;color:#999}
+.step{font-size:.75rem;letter-spacing:.05em;text-transform:uppercase;color:#6c757d}
+</style></head><body>
+<nav class="navbar navbar-dark bg-dark mb-4"><div class="container"><span class="navbar-brand">🧹 AI Data Cleaning Assistant</span></div></nav>
+<div class="container pb-5">
+<div id="alert"></div>
+
+<div class="card mb-4"><div class="card-body">
+<div class="step">Step 1</div><h5>Upload dataset (CSV / XLSX)</h5>
+<div class="input-group"><input type="file" id="file" class="form-control" accept=".csv,.xlsx,.xlsm">
+<button class="btn btn-primary" id="btnUpload">Upload &amp; Analyze</button></div>
+<div class="form-text">Your original file is never modified; all work happens on a copy.</div>
+</div></div>
+
+<div id="secSummary" class="card mb-4 d-none"><div class="card-body">
+<div class="step">Dataset</div><h5 id="sumTitle"></h5>
+<div id="sumDtypes" class="mb-2"></div><div class="tbl" id="preview"></div>
+</div></div>
+
+<div id="secIssues" class="card mb-4 d-none"><div class="card-body">
+<div class="step">Step 2</div><div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+<h5 class="mb-0">Detected issues &amp; suggested fixes <span class="badge bg-secondary" id="scoreBefore"></span></h5>
+<div><button class="btn btn-sm btn-outline-secondary" id="btnAll">Approve all</button>
+<button class="btn btn-sm btn-outline-secondary" id="btnNone">Reject all</button></div></div>
+<div class="form-text mb-3">Tick = approve, untick = reject. Nothing changes until you press Apply.</div>
+<div id="issues" class="list-group mb-3"></div>
+<button class="btn btn-success" id="btnApply">Apply approved fixes</button>
+</div></div>
+
+<div id="secReport" class="card mb-4 d-none"><div class="card-body">
+<div class="step">Step 3</div><h5>Data quality report</h5>
+<div class="row g-3 mb-3" id="kpis"></div>
+<div class="small text-muted mb-3" id="formula"></div>
+<div id="unresolved" class="mb-3"></div>
+<div class="d-flex flex-wrap gap-2">
+<a class="btn btn-outline-primary" id="dlCsv">⬇ Cleaned CSV</a><a class="btn btn-outline-primary" id="dlXlsx">⬇ Cleaned Excel</a>
+<a class="btn btn-outline-dark" id="dlReport">⬇ Report</a><a class="btn btn-outline-dark" id="dlLog">⬇ Change log</a></div>
+</div></div>
+
+<div id="secCompare" class="card mb-4 d-none"><div class="card-body">
+<div class="step">Before / After</div><h5>Side-by-side comparison</h5>
+<div class="small mb-2"><span class="badge c-mod text-dark">changed</span> <span class="badge c-man text-dark">manual review</span>
+<span class="badge c-out text-dark">outlier (kept)</span> <span class="badge r-rem">removed duplicate</span></div>
+<div class="row g-3"><div class="col-lg-6"><h6>Original</h6><div class="tbl" id="tOrig"></div></div>
+<div class="col-lg-6"><h6>Cleaned</h6><div class="tbl" id="tClean"></div></div></div>
+<div id="manual" class="mt-3"></div>
+</div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);let SID=null,ISSUES=[];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function warn(m,t="danger"){$("alert").innerHTML=`<div class="alert alert-${t} alert-dismissible">${esc(m)}<button class="btn-close" data-bs-dismiss="alert" onclick="this.parentNode.remove()"></button></div>`}
+async function api(url,opt){const r=await fetch(url,opt);if(!r.ok){let m=r.statusText;try{m=(await r.json()).detail||m}catch(e){}throw new Error(m)}return r.json()}
+function table(cols,rows,cellCls,rowCls){let h="<table class='table table-sm table-bordered mb-0'><thead class='table-light'><tr><th>#</th>"+cols.map(c=>`<th>${esc(c)}</th>`).join("")+"</tr></thead><tbody>";
+ rows.forEach((r,i)=>{h+=`<tr class="${rowCls?rowCls(i):""}"><td>${r._n??i+1}</td>`+cols.map(c=>`<td class="${cellCls?cellCls(i,c):""}">${esc(r[c])}</td>`).join("")+"</tr>"});return h+"</tbody></table>"}
+$("btnUpload").onclick=async()=>{
+ const f=$("file").files[0];if(!f)return warn("Choose a CSV or XLSX file first.","warning");
+ const b=$("btnUpload");b.disabled=true;b.textContent="Working...";
+ try{const fd=new FormData();fd.append("file",f);
+  const u=await api("/api/upload",{method:"POST",body:fd});SID=u.session_id;
+  ["secReport","secCompare"].forEach(x=>$(x).classList.add("d-none"));
+  $("sumTitle").textContent=`${u.filename} - ${u.rows} rows x ${u.columns} columns`;
+  $("sumDtypes").innerHTML=Object.entries(u.dtypes).map(([c,t])=>`<span class="badge bg-light text-dark border me-1">${esc(c)}: ${esc(t)}</span>`).join("");
+  $("preview").innerHTML=table(Object.keys(u.preview[0]||{}),u.preview);$("secSummary").classList.remove("d-none");
+  const a=await api("/api/analyze/"+SID,{method:"POST"});ISSUES=a.issues;
+  $("scoreBefore").textContent="Quality score: "+a.score;
+  $("issues").innerHTML=a.issues.length?a.issues.map((i,k)=>`<label class="list-group-item d-flex gap-3">
+   <input class="form-check-input mt-1 chk" type="checkbox" checked data-id="${esc(i.id)}">
+   <div><div><strong>${esc(i.type.replace(/_/g," "))}</strong> <span class="badge bg-secondary">${i.column==="*"?"all columns":esc(i.column)}</span>
+   <span class="badge bg-dark">${i.count} cell/row(s)</span> <span class="badge bg-info text-dark">${esc(i.action.replace(/_/g," "))}</span></div>
+   <div class="small text-muted">${esc(i.explanation||i.reason)}</div><div class="small">Rows: ${i.sample_rows.join(", ")}${i.count>i.sample_rows.length?" ...":""}</div></div></label>`).join(""):"<div class='text-success'>No issues found 🎉</div>";
+  $("secIssues").classList.remove("d-none");$("secIssues").scrollIntoView({behavior:"smooth"});
+ }catch(e){warn(e.message)}finally{b.disabled=false;b.textContent="Upload & Analyze"}};
+const setAll=v=>document.querySelectorAll(".chk").forEach(c=>c.checked=v);$("btnAll").onclick=()=>setAll(true);$("btnNone").onclick=()=>setAll(false);
+$("btnApply").onclick=async()=>{
+ const approved=[...document.querySelectorAll(".chk:checked")].map(c=>c.dataset.id);
+ const b=$("btnApply");b.disabled=true;b.textContent="Applying...";
+ try{const r=await api("/api/apply/"+SID,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({approved})});
+  const k=[["Records analyzed",r.records_analyzed],["Issues detected",r.total_issues_detected],["Missing",r.missing_values],["Duplicates",r.duplicate_records],
+   ["Invalid",r.invalid_values],["Records corrected",r.records_corrected],["Manual review",r.records_manual_review],["Outliers flagged",r.outliers_flagged],
+   ["Score before",r.quality_score_before],["Score after",r.quality_score_after]];
+  $("kpis").innerHTML=k.map(([a,b])=>`<div class="col-6 col-md-3 col-lg-2"><div class="border rounded p-2 text-center bg-white"><div class="fs-4 fw-bold">${b}</div><div class="small text-muted">${a}</div></div></div>`).join("");
+  $("formula").textContent="Score formula: "+r.score_formula;
+  $("unresolved").innerHTML="<strong>Unresolved after cleaning:</strong> "+(r.unresolved_issues.length?r.unresolved_issues.map(u=>`<span class="badge bg-warning text-dark me-1">${esc(u.id)} (${u.count})</span>`).join(""):"none");
+  [["dlCsv","csv"],["dlXlsx","xlsx"],["dlReport","report"],["dlLog","log"]].forEach(([i,p])=>$(i).href=`/api/export/${SID}/${p}`);
+  $("secReport").classList.remove("d-none");
+  const c=await api(`/api/compare/${SID}?limit=500`);const cols=c.columns;
+  const o=c.rows.map(x=>({_n:x.row,...x.original}));const cl=c.rows.map(x=>({_n:x.row,...(x.cleaned||Object.fromEntries(cols.map(k=>[k,""])))}));
+  const cls=(i,col)=>{const x=c.rows[i];return x.status==="removed_duplicate"?"":x.manual_review_columns.includes(col)?"c-man":x.outlier_columns.includes(col)?"c-out":x.changed_columns.includes(col)?"c-mod":""};
+  const rc=i=>c.rows[i].status==="removed_duplicate"?"r-rem":"";
+  $("tOrig").innerHTML=table(cols,o,cls,rc);$("tClean").innerHTML=table(cols,cl,cls,rc);
+  $("manual").innerHTML=c.manual_review.length?`<h6>Needs manual review (${c.manual_review.length})</h6>`+table(["row","column","value","issue"],c.manual_review.map(m=>({_n:"",...m}))):"";
+  if(c.total_rows>500)$("manual").innerHTML+=`<div class="text-muted small mt-2">Showing first 500 of ${c.total_rows} rows. Downloads contain everything.</div>`;
+  $("secCompare").classList.remove("d-none");$("secReport").scrollIntoView({behavior:"smooth"});
+ }catch(e){warn(e.message)}finally{b.disabled=false;b.textContent="Apply approved fixes"}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>
