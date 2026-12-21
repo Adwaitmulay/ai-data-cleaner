@@ -7,7 +7,7 @@ import json, logging, os
 
 def _config():
     """(base_url or None, models to try in order). Env values are stripped of stray spaces/quotes."""
-    env = lambda k: os.environ.get(k, "").strip().strip("\\"'")
+    env = lambda k: os.environ.get(k, "").strip().strip(chr(34) + chr(39))
     base, model = env("OPENAI_BASE_URL") or None, env("OPENAI_MODEL")
     if base and "googleapis" in base:
         backups = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"]
