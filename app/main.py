@@ -7,7 +7,7 @@ from pydantic import BaseModel
 import pandas as pd
 from openpyxl import Workbook
 from openpyxl.styles import PatternFill
-from . import engine
+from . import engine, ai
 
 app = FastAPI(title="AI Data Cleaning Assistant")
 SESS = {}  # sid -> state (in-memory)
@@ -38,7 +38,7 @@ async def upload(file: UploadFile = File(...)):
         raise HTTPException(400, f"Could not read file: {e}")
     sid = uuid.uuid4().hex[:12]
     os.makedirs(f"{DATA_DIR}/{sid}", exist_ok=True)
-    with open(f"{DATA_DIR}/{sid}/original_{file.filename}", "wb") as f:  # original kept untouched
+    with open(f"{DATA_DIR}/{sid}/original_{os.path.basename(file.filename)}", "wb") as f:  # original kept untouched
         f.write(data)
     SESS[sid] = {"df": df, "filename": file.filename, "analysis": None, "clean": None, "result": None, "report": None}
     return {"session_id": sid, "filename": file.filename, **engine.summary(df)}
@@ -48,7 +48,9 @@ async def upload(file: UploadFile = File(...)):
 def analyze(sid: str):
     s = get(sid)
     s["analysis"] = engine.analyze(s["df"])
-    return engine.public(s["analysis"])
+    out = engine.public(s["analysis"])
+    out["issues"], out["ai_source"] = ai.explain(out["issues"])
+    return out
 
 
 @app.post("/api/apply/{sid}")
