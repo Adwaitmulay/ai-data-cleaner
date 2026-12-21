@@ -174,8 +174,11 @@ def apply_cleaning(df, analysis, approved):
             continue
         med = None
         if act == "impute_median":
-            v = sorted(x for x in (parse_num(y) for y in clean[c] if not is_missing(y)) if x is not None)
+            bad = {r for j in analysis["issues"] if j["id"] == f"invalid_number:{c}" for r in j["_rows"]}  # keep invalid values out of the median
+            v = sorted(x for x in (parse_num(y) for k, y in clean[c].items() if k not in bad and not is_missing(y)) if x is not None)
             med = _fmt_num(v[len(v) // 2] if len(v) % 2 else (v[len(v) // 2 - 1] + v[len(v) // 2]) / 2) if v else None
+        if med is not None and re.search(r"(^|_)age($|_)", c.lower()):
+            med = str(int(float(med) + 0.5))  # whole years
         for r in rows:
             old = clean.at[r, c]
             new = old
