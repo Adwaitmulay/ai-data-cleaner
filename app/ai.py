@@ -7,7 +7,7 @@ import json, logging, os
 
 def _config():
     """(base_url or None, models to try in order). Env values are stripped of stray spaces/quotes."""
-    env = lambda k: os.environ.get(k, "").strip().strip("\"'")
+    env = lambda k: os.environ.get(k, "").strip().strip("\\"'")
     base, model = env("OPENAI_BASE_URL") or None, env("OPENAI_MODEL")
     if base and "googleapis" in base:
         backups = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"]
@@ -27,9 +27,9 @@ def explain(issues):
     key = os.environ.get("OPENAI_API_KEY", "").strip()
     if key and issues:
         try:
-            from openai import OpenAI, NotFoundError, PermissionDeniedError
+            from openai import OpenAI, NotFoundError, PermissionDeniedError, InternalServerError, RateLimitError, APITimeoutError
             base, models = _config()
-            client = OpenAI(api_key=key, base_url=base, timeout=40, max_retries=0)
+            client = OpenAI(api_key=key, base_url=base, timeout=20, max_retries=0)
             slim = [{k: i[k] for k in ("id", "type", "column", "count", "action", "reason")} for i in issues]
             for model in models:
                 try:
@@ -37,10 +37,10 @@ def explain(issues):
                         model=model, response_format={"type": "json_object"},
                         messages=[{"role": "system", "content": PROMPT},
                                   {"role": "user", "content": json.dumps(slim)}])
-                except (NotFoundError, PermissionDeniedError) as e:
+                except (NotFoundError, PermissionDeniedError, InternalServerError, RateLimitError, APITimeoutError) as e:
                     logging.warning("OpenAI explanation failed, model %s: %s", model, e)
-                    error = f"{type(e).__name__} {e.status_code}"
-                    continue  # model not available on this account, try the next
+                    error = f"{type(e).__name__} {getattr(e, 'status_code', '')}".strip()
+                    continue  # model missing, busy or rate limited: try the next
                 text = json.loads(r.choices[0].message.content)
                 source = f"OpenAI ({model})"
                 break
