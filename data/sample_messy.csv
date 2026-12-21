@@ -1,0 +1,63 @@
+id,name,gender,age,email,phone,join_date,salary,city
+1,Divya Rao,male,46,divya1@example.com,9605305040,2023-09-14,33000,Delhi
+2,Priya Nair,male,58,priya2@example.com,9953908211,18/02/2023,67000,Delhi
+3,Sneha Iyer,M,27,sneha3@example.com,9500264354,20/03/2023,74000,Pune
+4,  Rohan  Mehta ,female,40,priya4@example.com,9587291471,26/01/2023,72000,Pune
+5,Amit Kulkarni,female,41,amit5@example.com,9334700260,22-11-2022,66000,Delhi
+6,Neha Joshi,M,,neha6@example.com,9839364227,25/08/2023,35000,Pune
+7,Neha Joshi,Female,56,neha7@example.com,9214579632,2023-03-05,44000,Delhi
+8,Sneha Iyer,Male,52,priya.nair#example,9812156318,14-08-2022,87000,Delhi
+9,Amit Kulkarni,Female,46,KARAN@Example.COM,9316002130,2023-10-05,64000,Pune
+10,Divya Rao,female,-4,divya10@example.com,9023696414,28/08/2023,49000,Pune
+11,Rohan Mehta,Male,42,rohan11@example.com,+91 98765-43210,22-11-2022,85000,Pune
+12,Karan Patil,female,44,karan12@example.com,12345,2023-04-27,55000,Delhi
+13,Sneha Iyer,male,abc,sneha13@example.com,9479741638,24-06-2022,35000,Pune
+14,Priya Nair,male,51,priya14@example.com,9126984670,16-07-2022,80000,Delhi
+15,Sneha Iyer,Female,32,,9460974701,2023-01-05,67000,Mumbai
+16,Rohan Mehta,female,51,rohan16@example.com,9635109659,15 Mar 2023,31000,Mumbai
+17,Sneha Iyer,M,53,sneha17@example.com,9252419345,not a date,38000,Delhi
+18,Rohan Mehta,female,53,rohan18@example.com,9041071475,28/02/2023,86000,Delhi
+19,Aarav Shah,male,33,aarav19@example.com,9275579465,19-12-2022,"₹45,000",Mumbai
+20,Amit Kulkarni,female,51,amit20@example.com,9525899824,16/07/2023,9500000,Mumbai
+21,Priya Nair,F,36,priya21@example.com,098765 43211,2023-08-08,77000,Pune
+22,Vikram Singh,Female,31,vikram22@example.com,9981453137,2023-06-18,59000,Mumbai
+23,Aarav Shah,Female,42,aarav23@example.com,9529192802,2023-05-25,,Mumbai
+24,Karan Patil,Female,30,karan24@example.com,9554327182,2023-11-03,81000,Mumbai
+25,Priya Nair,female,35,priya25@example.com,9084359215,2023-02-06,46000,Pune
+26,Rohan Mehta,male,40,rohan26@example.com,9652462890,2023-12-17,65000,pune 
+27,Amit Kulkarni,Female,36,amit27@example.com,9918448356,2023-06-07,83000,MUMBAI
+28,Rohan Mehta,Female,43,rohan28@example.com,9980684063,22-10-2022,45000,Delhi
+29,Karan Patil,Male,50,karan29@example.com,9120339308,2023-06-06,30000,Mumbai
+30,Vikram Singh,Male,51,vikram30@example.com,9262708153,22/11/2023,44000,Pune
+31,Pooja Desai,female,30,pooja31@example.com,9678339176,2023-12-17,70000,Mumbai
+32,Amit Kulkarni,male,54,amit32@example.com,9758067796,2023-01-02,38000,Delhi
+33,Divya Rao,Male,45,divya33@example.com,9856664077,15-11-2022,63000,Pune
+34,Neha Joshi,M,25,neha34@example.com,9827264809,14/10/2023,70000,Delhi
+35,Sneha Iyer,Male,30,sneha35@example.com,9366614490,2023-11-16,48000,Delhi
+36,Amit Kulkarni,M,50,amit36@example.com,9479530420,27-05-2022,54000,Pune
+37,Sneha Iyer,Male,58,sneha37@example.com,9072366213,28/07/2023,31000,Pune
+38,Aarav Shah,Female,49,aarav38@example.com,9474313333,2023-12-01,87000,Delhi
+39,Karan Patil,M,44,karan39@example.com,9038097820,22-11-2022,89000,Pune
+40,Sneha Iyer,M,48,sneha40@example.com,9513988699,19-12-2022,35000,Pune
+41,Vikram Singh,Female,29,vikram41@example.com,9620914327,21-07-2022,71000,Pune
+42,Karan Patil,Female,56,karan42@example.com,9616058543,26/03/2023,65000,Pune
+43,Sneha Iyer,Male,32,aarav43@example.com,9302258744,19-07-2022,47000,Mumbai
+44,Aarav Shah,Female,38,aarav44@example.com,9536578083,27-07-2022,49000,Pune
+45,Rohan Mehta,Male,48,rohan45@example.com,9784503988,20/02/2023,44000,Pune
+46,Rohan Mehta,female,27,rohan46@example.com,9976745072,2023-11-23,49000,Pune
+47,Karan Patil,female,48,karan47@example.com,9610553260,27/05/2023,50000,Delhi
+48,Sneha Iyer,Female,54,sneha48@example.com,9229730464,20/11/2023,57000,Mumbai
+49,Sneha Iyer,Female,23,sneha49@example.com,9673302804,2023-05-25,82000,Pune
+50,Sneha Iyer,Female,35,sneha50@example.com,9281668490,17-07-2022,33000,Pune
+51,Aarav Shah,female,30,aarav51@example.com,9471473101,2023-03-21,89000,Delhi
+52,Neha Joshi,Male,40,neha52@example.com,9633310239,2023-09-25,43000,Mumbai
+53,Divya Rao,M,48,divya53@example.com,9071543746,2023-11-25,55000,Pune
+54,Vikram Singh,Male,50,vikram54@example.com,9092783296,23/05/2023,49000,Pune
+55,Pooja Desai,F,25,pooja55@example.com,9024993244,18/01/2023,81000,Delhi
+56,Karan Patil,F,30,karan56@example.com,9633370172,2023-11-02,60000,Delhi
+57,Amit Kulkarni,M,31,amit57@example.com,9989200474,2023-03-14,59000,Delhi
+58,Sneha Iyer,F,55,sneha58@example.com,9861825371,2023-03-08,45000,Pune
+59,Karan Patil,female,33,karan59@example.com,9339528691,20/08/2023,88000,Mumbai
+60,Aarav Shah,M,35,aarav60@example.com,9119593842,13-02-2022,70000,Delhi
+3,Sneha Iyer,M,27,sneha3@example.com,9500264354,20/03/2023,74000,Pune
+31,Pooja Desai,female,30,pooja31@example.com,9678339176,2023-12-17,70000,Mumbai
