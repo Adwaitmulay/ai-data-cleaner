@@ -11,11 +11,10 @@ Stack: FastAPI + Pandas + OpenPyXL, HTML + Bootstrap, OpenAI (explanations) + ru
 ## RULES (spec)
 Original never modified (copy saved as original_* in DATA_DIR); no invented data (missing non-numeric -> manual review; numeric -> median only if approved); outliers flagged never deleted; every change logged; score = 100 - weighted issue cells/total cells*100 (invalid/missing/duplicate 1.0, format 0.5, outlier 0.25, each cell once at highest weight).
 
-## REMAINING
-3. Frontend static/index.html (Bootstrap): upload+preview, issues list with approve/reject checkboxes + reason, apply, before/after side-by-side (status/changed_columns highlight), report, download buttons.
-4. OpenAI explanations (optional env OPENAI_API_KEY) with fallback to the rule-based `reason`; add `explanation` field in analyze output.
-5. README (setup, architecture, score formula, optional PostgreSQL/Great Expectations note), screenshots, demo dataset.
-6. GPT: push to GitHub, deploy on Render (render.yaml), set OPENAI_API_KEY. Final deploy check + submit.
+## STATUS
+Live: https://ai-data-cleaner-oyby.onrender.com (repo Adwaitmulay/ai-data-cleaner, auto-deploy on commit).
+Steps 1-3 done. Step 4 (app/ai.py, OpenAI + fallback) and step 5 (README.md) written: push, redeploy.
+Left: add OPENAI_API_KEY on Render, live check, submit.
 
 ## NOTES
 Sessions are in-memory (lost on Render restart/sleep) - re-upload if 404. Dates: dd/mm/yyyy assumed day-first. Phone: Indian 10-digit rule.
